@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hybrid Automation Framework — Selenium + REST Assured + TestNG</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2330;
+    --border: #2d3645;
+    --text: #e6edf3;
+    --muted: #9aa7b4;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --purple: #bc8cff;
+    --pink: #f778ba;
+    --radius: 14px;
+    --shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #15233b 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+
+  /* Hero */
+  header.hero {
+    padding: 70px 0 40px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .badge-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom: 22px; }
+  .badge {
+    font-size: 12.5px; letter-spacing:.3px; padding: 6px 12px; border-radius: 999px;
+    border:1px solid var(--border); background: var(--panel); color: var(--muted);
+  }
+  .badge b { color: var(--text); }
+  header.hero h1 { font-size: 2.5rem; margin: 6px 0 10px; line-height:1.15; }
+  header.hero h1 span { color: var(--accent); }
+  header.hero p { color: var(--muted); max-width: 720px; margin: 0 auto; font-size: 1.08rem; }
+
+  /* Hero CTA */
+  .cta-row { display:flex; gap:14px; justify-content:center; margin-top: 26px; flex-wrap:wrap; }
+  .cta-btn {
+    display:inline-flex; align-items:center; gap:8px; padding: 12px 22px; border-radius: 999px;
+    font-weight: 600; font-size: .98rem; border:1px solid var(--border); transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .cta-btn.primary { background: linear-gradient(135deg, var(--accent), var(--purple)); color:#0d1117; border-color: transparent; }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+  /* Stat cards */
+  .stats { display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin: 34px 0 10px; }
+  .stat { background: var(--panel); border:1px solid var(--border); border-radius: var(--radius); padding:18px; text-align:center; }
+  .stat .num { font-size: 1.9rem; font-weight: 700; color: var(--text); }
+  .stat .lbl { color: var(--muted); font-size: .9rem; }
+
+  section { padding: 46px 0; border-bottom: 1px solid var(--border); }
+  h2.title { font-size: 1.55rem; margin: 0 0 6px; display:flex; align-items:center; gap:10px; }
+  h2.title .dot { width:10px;height:10px;border-radius:50%;background:var(--accent); box-shadow:0 0 14px var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 26px; }
+
+  /* Architecture diagram */
+  .arch { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .node {
+    border:1px solid var(--border); border-radius: var(--radius); background: var(--panel);
+    padding:16px 20px; text-align:center; box-shadow: var(--shadow); position:relative;
+  }
+  .node h3 { margin:0 0 4px; font-size:1.05rem; }
+  .node small { color: var(--muted); display:block; font-size:.82rem; }
+  .node.common { border-color: #2f5d8a; background: linear-gradient(180deg,#15233b,#161b22); min-width: 320px; }
+  .connector { width:2px; height:28px; background: var(--border); }
+  .layer-row { display:grid; grid-template-columns: repeat(3,1fr); gap:18px; width:100%; margin-top:4px; }
+  .node.layer.api { border-color:#3b6b3f; }
+  .node.layer.ui { border-color:#6f4fa0; }
+  .node.layer.hybrid { border-color:#9c5a82; }
+  .tag { display:inline-block; font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted); margin-top:8px; }
+  .arch-note { color: var(--muted); text-align:center; margin-top:18px; font-size:.92rem; }
+  .brace { color: var(--muted); font-size:.8rem; margin-top:8px; }
+
+  /* Generic cards grid */
+  .grid { display:grid; gap:16px; }
+  .grid.cols-2 { grid-template-columns: repeat(2,1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3,1fr); }
+  .card {
+    background: var(--panel); border:1px solid var(--border); border-radius: var(--radius);
+    padding:18px 18px 16px;
+  }
+  .card h4 { margin:0 0 6px; font-size:1.02rem; display:flex; align-items:center; gap:8px; }
+  .card p { margin:0; color: var(--muted); font-size:.92rem; }
+  .ico { width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:14px; background:var(--panel-2); border:1px solid var(--border); }
+
+  /* Table */
+  table { width:100%; border-collapse: collapse; background: var(--panel); border:1px solid var(--border); border-radius: var(--radius); overflow:hidden; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); font-size:.92rem; vertical-align:top; }
+  th { background: var(--panel-2); color: var(--text); font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  td code, p code, li code { background: var(--panel-2); border:1px solid var(--border); padding:1px 6px; border-radius:6px; font-size:.85em; color:#cdd9e5; }
+
+  /* Code block */
+  pre {
+    background:#0b0f16; border:1px solid var(--border); border-radius: var(--radius);
+    padding:16px 18px; overflow:auto; font-size:.86rem; line-height:1.5;
+  }
+  pre code { color:#c9d1d9; font-family: "SF Mono", "Cascadia Code", Consolas, monospace; }
+  .cm { color:#6e7781; }
+  .kw { color:#ff7b72; }
+  .st { color:#a5d6ff; }
+
+  /* Example usage */
+  .example { margin-bottom: 18px; }
+  .example .ex-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .chip { font-size:.72rem; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:3px 10px; border-radius:999px; border:1px solid var(--border); }
+  .chip.api { color:#7ee787; border-color:#2c5530; background:rgba(63,185,80,.08); }
+  .chip.ui { color:#d2a8ff; border-color:#4b3a66; background:rgba(188,140,255,.08); }
+  .chip.hybrid { color:#f0a3c8; border-color:#5e3a4d; background:rgba(247,120,186,.08); }
+  .example .ex-head span.path { color:var(--muted); font-size:.85rem; font-family:"SF Mono","Cascadia Code",Consolas,monospace; }
+  .example pre { margin:0; }
+
+  /* Source repo */
+  .repo-card { display:flex; align-items:center; gap:18px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; flex-wrap:wrap; }
+  .repo-card .gh { width:46px; height:46px; flex:0 0 46px; border-radius:12px; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .repo-card .gh svg { width:26px; height:26px; fill:var(--text); }
+  .repo-card .meta { flex:1 1 280px; }
+  .repo-card .meta p { margin:0; color:var(--muted); font-size:.93rem; }
+  .repo-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; border:1px solid #2f5d8a; background:rgba(88,166,255,.1); color:var(--accent); font-weight:600; font-size:.9rem; white-space:nowrap; }
+  .repo-btn:hover { background:rgba(88,166,255,.18); }
+  .repo-url { font-family:"SF Mono","Cascadia Code",Consolas,monospace; font-size:.85rem; word-break:break-all; }
+
+  /* Flow steps */
+  .flow { display:grid; grid-template-columns: repeat(4,1fr); gap:14px; }
+  .step { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; position:relative; }
+  .step .n { width:26px;height:26px;border-radius:50%;background:var(--accent);color:#06101f;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-bottom:10px; }
+  .step h4 { margin:0 0 4px; font-size:.95rem; }
+  .step p { margin:0; color:var(--muted); font-size:.85rem; }
+  .step.api .n { background: var(--green); }
+  .step.ui .n { background: var(--purple); }
+
+  ul.clean { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  ul.clean li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; color:var(--muted); font-size:.93rem; }
+  ul.clean li b { color: var(--text); }
+
+  footer { padding:34px 0 60px; text-align:center; color: var(--muted); font-size:.88rem; }
+
+  @media (max-width: 820px) {
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .layer-row, .grid.cols-2, .grid.cols-3, .flow { grid-template-columns: 1fr; }
+    header.hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge"><b>Selenium</b> WebDriver 4</span>
+      <span class="badge"><b>REST Assured</b> 5</span>
+      <span class="badge"><b>TestNG</b> 7</span>
+      <span class="badge"><b>Java</b> 17</span>
+      <span class="badge"><b>Maven</b> multi-module</span>
+    </div>
+    <h1><span>One Framework</span> <br><h2>UI + API Automation, one cohesive design</h2></h1>
+    <p>A scalable, modular framework that pairs Selenium UI automation with REST Assured API
+       automation, orchestrated by TestNG and unified by a shared <code>common</code> module
+       for config, drivers, listeners and reporting.</p>
+
+    <div class="cta-row">
+      <a class="cta-btn primary" href="reports/index.html">📊 View Test Execution Summary</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num">4</div><div class="lbl">Maven modules</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Design patterns</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Test layers</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">Environments</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Architecture</h2>
+    <p class="sub">One shared foundation, three independent test layers.</p>
+
+    <div class="arch">
+      <div class="node common">
+        <h3>common</h3>
+        <small>config &middot; driver &middot; utility &middot; listeners &middot; reporting</small>
+        <span class="tag">depended on by every module</span>
+      </div>
+      <div class="connector"></div>
+      <div class="layer-row">
+        <div class="node layer api">
+          <h3>api</h3>
+          <small>REST Assured</small>
+          <small>base &middot; clients &middot; core</small>
+        </div>
+        <div class="node layer ui">
+          <h3>ui</h3>
+          <small>Selenium</small>
+          <small>base &middot; pages &middot; support &middot; tests</small>
+        </div>
+        <div class="node layer hybrid">
+          <h3>integration-tests</h3>
+          <small>Hybrid</small>
+          <small>BaseHybridTest + UI&times;API scenarios</small>
+        </div>
+      </div>
+      <p class="arch-note">
+        The <b>hybrid</b> layer reuses <b>api</b> (clients) + <b>ui</b> (browser). UI code never
+        imports REST Assured; API code never imports Selenium — they meet only in
+        <code>BaseHybridTest</code>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCE CODE -->
+<section id="source">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Source Code Repository</h2>
+    <p class="sub">
+      The complete source code for this Hybrid Test Automation Framework is available on my personal GitHub repo, providing full visibility into the framework design, structure, and implementation.
+    </p>
+    <div class="repo-card">
+      <div class="gh" aria-hidden="true">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </div>
+      <div class="meta">
+        <p> GitHub repository.</p>
+        <p class="repo-url"><a href="https://github.com/devgujar/hybrid-automation-framework-selenium-restAssured-java" target="_blank" rel="noopener">github.com/devgujar/hybrid-automation-framework-selenium-restAssured-java</a></p>
+      </div>
+      <a class="repo-btn" href="https://github.com/devgujar/hybrid-automation-framework-selenium-restAssured-java" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="16" height="16" style="fill:currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- BEST PRACTICES -->
+<section id="best">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Scalable, Easy to Maintain, and Enterprise Grade Hybrid Test Automation Framework</h2>
+    <ul class="clean">
+      <li><b>No duplicated API logic</b> — hybrid tests call the API client directly.</li>
+      <li><b>Minimal UI/API coupling</b> — the only bridge is <code>common</code> plus <code>BaseHybridTest</code>.</li>
+      <li><b>Parallel-ready by design</b> — ThreadLocal driver, environment-driven config.</li>
+      <li><b>Centralised everything</b> — locators, config, logging and reporting live in <code>common</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Module Responsibilities</h2>
+    <p class="sub">Each module has one clear job.</p>
+    <div class="grid cols-2">
+      <div class="card"><h4><span class="ico">🧩</span>common</h4>
+        <p>Singleton <code>ConfigManager</code>, <code>DriverFactory</code> + ThreadLocal
+           <code>DriverManager</code>, shared TestNG listeners, ExtentReports
+           <code>ReportManager</code>, and <code>ScreenshotUtil</code>.</p></div>
+      <div class="card"><h4><span class="ico">🔌</span>api</h4>
+        <p>REST Assured clients (<code>CustomerApiClient</code>), base request/response handling,
+           auth and spec factories. Consumed directly by hybrid tests.</p></div>
+      <div class="card"><h4><span class="ico">🖥️</span>ui</h4>
+        <p>Page Object Model (<code>BasePage</code>, <code>LoginPage</code>,
+           <code>ProductPage</code>, <code>CartPage</code>) and the <code>XPathStore</code>
+           template engine for reusable locators.</p></div>
+      <div class="card"><h4><span class="ico">🔗</span>integration-tests</h4>
+        <p><code>BaseHybridTest</code> bridges both stacks; <code>CustomerHybridTest</code>
+           demonstrates cross-layer create/validate/cleanup flows.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PATTERNS -->
+<section id="patterns">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Design Patterns</h2>
+    <p class="sub">Proven patterns keep the framework scalable and DRY.</p>
+    <table>
+      <thead><tr><th>Pattern</th><th>Where</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><b>Page Object Model</b></td><td><code>ui.pages.*</code></td><td>Encapsulate locators + actions, no assertions</td></tr>
+        <tr><td><b>Factory</b></td><td><code>DriverFactory</code></td><td>Build configured WebDriver (browser / headless / grid)</td></tr>
+        <tr><td><b>Singleton</b></td><td><code>ConfigManager</code>, <code>ReportManager</code></td><td>One shared config / report source</td></tr>
+        <tr><td><b>ThreadLocal holder</b></td><td><code>DriverManager</code></td><td>One WebDriver per test thread (parallel-safe)</td></tr>
+        <tr><td><b>Composition over inheritance</b></td><td><code>BaseHybridTest</code></td><td>Inherit UI base, compose API base</td></tr>
+        <tr><td><b>Template store</b></td><td><code>XPathStore</code></td><td>Externalised, reusable locator shapes</td></tr>
+        <tr><td><b>IAnnotationTransformer</b></td><td><code>RetryTransformer</code></td><td>Apply retry to every test globally</td></tr>
+        <tr><td><b>ServiceLoader (SPI)</b></td><td><code>META-INF/services</code></td><td>Auto-register listeners on every module</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- HYBRID FLOW -->
+<section id="flow">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Hybrid Test Flow</h2>
+    <p class="sub">API sets up deterministic data; UI validates; API cleans up.</p>
+    <div class="flow">
+      <div class="step api"><div class="n">1</div><h4>Arrange via API</h4><p>Create a customer with <code>CustomerApiClient</code> for fast, deterministic setup.</p></div>
+      <div class="step api"><div class="n">2</div><h4>Assert via API</h4><p>Confirm the record exists — a cross-layer integrity check.</p></div>
+      <div class="step ui"><div class="n">3</div><h4>Drive the UI</h4><p>Exercise the browser through the <code>LoginPage</code> POM in the same test.</p></div>
+      <div class="step api"><div class="n">4</div><h4>Cleanup via API</h4><p><code>@AfterClass</code> deletes the data so runs stay idempotent.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLE TEST USAGE -->
+<section id="examples">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Example Test Usage</h2>
+    <p class="sub">The same patterns across all three layers — concise, readable, assertion-focused.</p>
+
+    <div class="example">
+      <div class="ex-head">
+        <span class="chip ui">UI</span>
+        <span class="path">ui/tests/LoginUiTest.java</span>
+      </div>
+      <pre><code><span class="kw">public class</span> LoginUiTest <span class="kw">extends</span> BaseUiTest {
+
+  <span class="cm">// Driver is created per-thread in BaseUiTest; read it via getDriver().</span>
+  <span class="kw">@Test</span>(groups = {<span class="st">"ui"</span>, <span class="st">"smoke"</span>})
+  <span class="kw">public void</span> validLoginShowsInventory() {
+    LoginPage login = <span class="kw">new</span> LoginPage(getDriver())
+        .openAt(baseUrl())
+        .login();                          <span class="cm">// default creds from config</span>
+    Assert.assertTrue(login.isLoggedIn(),
+        <span class="st">"User should land on the inventory page"</span>);
+  }
+
+  <span class="kw">@Test</span>(groups = {<span class="st">"ui"</span>, <span class="st">"regression"</span>})
+  <span class="kw">public void</span> invalidLoginShowsError() {
+    LoginPage login = <span class="kw">new</span> LoginPage(getDriver())
+        .openAt(baseUrl())
+        .login(<span class="st">"locked_out_user"</span>, <span class="st">"wrong_password"</span>);
+    Assert.assertFalse(login.errorMessage().isEmpty(),
+        <span class="st">"An error banner should be shown"</span>);
+  }
+}</code></pre>
+    </div>
+
+    <div class="example">
+      <div class="ex-head">
+        <span class="chip api">API</span>
+        <span class="path">api/tests/CustomerApiApiTest.java</span>
+      </div>
+      <pre><code><span class="kw">public class</span> CustomerApiApiTest <span class="kw">extends</span> BaseApiTest {
+
+  CustomerApiClient client = <span class="kw">new</span> CustomerApiClient();
+
+  <span class="kw">@Test</span>
+  <span class="kw">public void</span> testCustomerCreate() <span class="kw">throws</span> Exception {
+    String payload = client.getDefaultCustomerPayload();
+    client.deleteCustomerIfExists(<span class="st">"1"</span>);            <span class="cm">// clean slate</span>
+
+    Response response = client.createCustomer(payload);
+    Assert.assertEquals(response.getStatusCode(), <span class="st">201</span>);
+
+    <span class="cm">// Creating the same record again should conflict</span>
+    Response duplicate = client.createCustomer(payload);
+    Assert.assertEquals(duplicate.getStatusCode(), <span class="st">409</span>);
+  }
+}</code></pre>
+    </div>
+
+    <div class="example">
+      <div class="ex-head">
+        <span class="chip hybrid">Hybrid</span>
+        <span class="path">hybrid/tests/CustomerHybridTest.java</span>
+      </div>
+      <pre><code><span class="cm">// extends BaseHybridTest = UI lifecycle + composed API setup</span>
+<span class="kw">public class</span> CustomerHybridTest <span class="kw">extends</span> BaseHybridTest {
+
+  <span class="kw">private final</span> CustomerApiClient customer = <span class="kw">new</span> CustomerApiClient();
+  <span class="kw">private static final</span> String CUSTOMER_ID = <span class="st">"1000"</span>;
+
+  <span class="kw">@Test</span>(groups = {<span class="st">"hybrid"</span>, <span class="st">"smoke"</span>})
+  <span class="kw">public void</span> createViaApi_thenValidate() <span class="kw">throws</span> Exception {
+    <span class="cm">// 1-2. Arrange + assert via API</span>
+    String payload = customer.getCustomerPayload(CUSTOMER_ID,
+        <span class="st">"testUser1000"</span>, <span class="st">"testUser1000@mail.com"</span>,
+        <span class="st">"India"</span>, <span class="st">"Pune"</span>, <span class="st">"411001"</span>);
+    customer.createCustomerIfNotExists(payload, CUSTOMER_ID);
+    Assert.assertTrue(customer.isCustomerRecordExists(CUSTOMER_ID));
+
+    <span class="cm">// 3. Drive the UI in the same test</span>
+    LoginPage login = <span class="kw">new</span> LoginPage(getDriver())
+        .openAt(baseUrl())
+        .login(<span class="st">"standard_user"</span>, <span class="st">"secret_sauce"</span>);
+    Assert.assertTrue(login.isLoggedIn());
+  }
+
+  <span class="kw">@AfterClass</span>(alwaysRun = <span class="kw">true</span>)
+  <span class="kw">public void</span> cleanupData() {
+    customer.deleteCustomerIfExists(CUSTOMER_ID);     <span class="cm">// 4. Cleanup via API</span>
+  }
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATORS -->
+<section id="locators">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Locators via XPathStore</h2>
+    <p class="sub">Locator <i>shapes</i> live in a properties file; pages pass only the values.</p>
+    <div class="grid cols-2">
+      <div>
+        <pre><code><span class="cm"># xpath.store.properties</span>
+INPUT_BY_ID              = //input[contains(@id,<span class="st">'%s'</span>)]
+ELEMENT_BY_TAG_ATTRIBUTE = //%s[contains(@%s,<span class="st">'%s'</span>)]
+ELEMENT_BY_ID            = //*[contains(@id,<span class="st">'%s'</span>)]
+ELEMENT_BY_TAG_TEXT      = //%s[contains(text(),<span class="st">'%s'</span>)]</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="cm">// LoginPage</span>
+<span class="kw">private final</span> By username =
+    XPathStore.by(<span class="st">"INPUT_BY_ID"</span>, <span class="st">"user-name"</span>);
+
+<span class="cm">// -> //input[contains(@id,'user-name')]</span></code></pre>
+        <p class="sub" style="margin-top:12px">
+          <code>buildXpath()</code> trims the template and every argument, so stray spaces never
+          leak into a locator. Adding a shape is a one-line change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIG + TESTNG -->
+<section id="config">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Configuration &amp; Execution</h2>
+    <p class="sub">Environment-driven config and parallel-ready TestNG.</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h4><span class="ico">⚙️</span>Config precedence</h4>
+        <p style="margin-bottom:10px"><code>-Dkey</code> system properties &rarr;
+          <code>api.&lt;env&gt;.properties</code> &rarr; <code>ui.&lt;env&gt;.properties</code> &rarr;
+          <code>apiBaseConfig.properties</code></p>
+        <p>Switch environment with <code>-Denv=qa|stage</code> (default <code>qa</code>); override any
+           key inline with <code>-Dkey=value</code>.</p>
+      </div>
+      <div class="card">
+        <h4><span class="ico">🧵</span>TestNG strategy</h4>
+        <p style="margin-bottom:10px">Suites: <code>ui-suite.xml</code>, <code>hybrid-suite.xml</code>;
+           groups: <code>ui</code>, <code>api</code>, <code>hybrid</code>, <code>smoke</code>,
+           <code>regression</code>.</p>
+        <p>Parallel by <code>methods</code> (thread-count 2); each thread gets its own driver.
+           Retry via <code>RetryAnalyzer</code> (<code>ui.retry.count</code>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RUN -->
+<section id="run">
+  <div class="wrap">
+    <h2 class="title"><span class="dot"></span>Build &amp; Run</h2>
+    <p class="sub">Maven drives every layer; each <code>-pl</code> maps to a CI stage.</p>
+    <pre><code><span class="cm"># build all modules</span>
+mvn clean install -DskipTests
+
+<span class="cm"># run a single layer</span>
+mvn test -pl api-automation-framework
+mvn test -pl ui-automation-framework -Dui.headless=true
+
+<span class="cm"># run a integration tests layer</span>
+For Hybrid Module Build dependencies (skip tests) and then run tests only from this module
+
+mvn install -pl integration-tests -DskipTests
+mvn test -pl integration-tests "-Dui.headless=true"
+
+<span class="cm"># overrides: browser + environment</span>
+mvn test -pl ui-automation-framework -Dui.browser=firefox -Denv=stage</code></pre>
+    <p class="sub" style="margin-top:14px">Report &rarr; <code>target/extent-report.html</code> with
+       full-page screenshots embedded inline on UI failures.</p>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    Hybrid Automation Framework &middot; Selenium WebDriver + REST Assured + Java + TestNG<br>
+    Generated documentation &middot; open this file in any browser (works fully offline).
+  </div>
+</footer>
+
+<!-- ============================================================= -->
+<!-- AI CHATBOT WIDGET (Groq powered)                              -->
+<!-- ============================================================= -->
+<style>
+  #chat-fab {
+    position: fixed; bottom: 100px; right: 100px; z-index: 9999;
+    width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #0d1117; font-size: 26px; box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s ease; overflow: hidden; padding: 0;
+  }
+  #chat-fab img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  #chat-fab:hover { transform: scale(1.08); }
+
+  #chat-panel {
+    position: fixed; bottom: 96px; right: 24px; z-index: 9999;
+    width: 370px; max-width: calc(100vw - 32px); height: 520px; max-height: calc(100vh - 130px);
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); display: none; flex-direction: column; overflow: hidden;
+  }
+  #chat-panel.open { display: flex; }
+
+  .chat-head {
+    padding: 14px 16px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .chat-head .avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center; font-size: 16px; overflow: hidden;
+  }
+  .chat-head .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .chat-head h4 { margin: 0; font-size: .98rem; }
+  .chat-head small { color: var(--muted); font-size: .76rem; }
+  .chat-head .x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  #chat-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 10px 13px; border-radius: 12px; font-size: .9rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.bot  { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .msg.user { align-self: flex-end; background: rgba(88,166,255,.16); border: 1px solid #2f5d8a; border-bottom-right-radius: 4px; }
+  .msg.bot code, .msg.bot b { color: #cdd9e5; }
+  .typing { color: var(--muted); font-style: italic; }
+
+  .chat-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: var(--panel); }
+  .chat-input textarea {
+    flex: 1; resize: none; height: 42px; max-height: 120px; padding: 10px 12px; font-family: inherit;
+    font-size: .9rem; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .chat-input textarea:focus { outline: none; border-color: var(--accent); }
+  .chat-input button {
+    flex: 0 0 42px; width: 42px; border: none; border-radius: 10px; cursor: pointer; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--purple)); color: #0d1117;
+  }
+  .chat-input button:disabled { opacity: .5; cursor: default; }
+  .chat-key-row { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .chat-key-row a { font-size: .76rem; color: var(--muted); cursor: pointer; }
+</style>
+
+<button id="chat-fab" title="Ask about this framework" aria-label="Open chat">
+  <img src="assets/chatbot.png" alt="Chat assistant"
+       onerror="this.replaceWith(document.createTextNode('\uD83D\uDCAC'))" />
+</button>
+
+<div id="chat-panel" role="dialog" aria-label="Framework assistant">
+  <div class="chat-head">
+    <div class="avatar">
+      <img src="assets/chatbot.png" alt="Bot"
+           onerror="this.replaceWith(document.createTextNode('\uD83E\uDD16'))" />
+    </div>
+    <div>
+      <h4>Framework AI Assistant</h4>
+      <small>Ask anything about this project</small>
+    </div>
+    <button class="x" id="chat-close" aria-label="Close">&times;</button>
+  </div>
+  <div id="chat-msgs"></div>
+  <div class="chat-input">
+    <textarea id="chat-text" placeholder="e.g. How to run only Api tests?" rows="1"></textarea>
+    <button id="chat-send" aria-label="Send">➤</button>
+  </div>
+  <div class="chat-key-row">
+    <a id="chat-reset-key">🔑 Set / change Groq API key</a>
+  </div>
+</div>
+
+<!-- Runtime config.
+     RECOMMENDED (Cloudflare): leave both placeholders as-is. When the site is served
+     over http(s) the widget automatically calls the same-origin /api/chat Pages Function
+     (see functions/api/chat.js), which holds your GROQ_API_KEY env secret server-side —
+     the key never reaches the browser. Set GROQ_API_KEY in your Cloudflare Pages project.
+     Optional overrides (a key here is PUBLICLY readable, so avoid for public sites):
+       window.GROQ_API_KEY   -> use this key directly from the browser
+       window.GROQ_PROXY_URL -> call this explicit proxy URL instead of /api/chat -->
+<script>
+  window.GROQ_API_KEY   = "__GROQ_API_KEY__";   // optional override (leave as-is to use the proxy)
+  window.GROQ_PROXY_URL = "__GROQ_PROXY_URL__"; // optional override (leave as-is to use /api/chat)
+</script>
+<script>
+(function () {
+  // ---- Config ----------------------------------------------------------
+  const GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions";
+  const GROQ_MODEL = "openai/gpt-oss-120b"; // fast, free-tier friendly Groq model
+  const KEY_STORE  = "groq_api_key";
+
+  // Treat an unreplaced placeholder ("__...__") or empty string as "not configured".
+  const clean = (v) => (typeof v === "string" && v && !/^__.*__$/.test(v)) ? v : "";
+  let   PROXY_URL    = clean(window.GROQ_PROXY_URL); // explicit proxy, if provided
+  const INJECTED_KEY = clean(window.GROQ_API_KEY);   // hardcoded key, if provided (PUBLIC)
+
+  // Default: on a real server with no explicit config, use the same-origin Cloudflare
+  // Pages Function. If it's not deployed (404), we fall back to asking for a key.
+  let proxyIsAuto = false;
+  if (!PROXY_URL && !INJECTED_KEY && location.protocol.indexOf("http") === 0) {
+    PROXY_URL = "/api/chat";
+    proxyIsAuto = true;
+  }
+
+  // Knowledge the model uses to answer (keeps it on-topic & offline-accurate).
+  const SYSTEM_PROMPT = `You are a friendly documentation assistant for the "Hybrid Automation Framework",
+a test automation project. Answer ONLY questions about this framework and general test-automation concepts.
+If asked something unrelated, politely steer back. Keep answers concise and use plain text (short paragraphs / bullets).
+
+KEY FACTS ABOUT THE FRAMEWORK:
+- Stack: Selenium WebDriver 4 (UI), REST Assured 5 (API), TestNG 7, Java 17, Maven multi-module build.
+- It is a Maven multi-module project with 4 modules:
+  1. common  -> shared foundation: Singleton ConfigManager, DriverFactory + ThreadLocal DriverManager,
+     TestNG listeners, ExtentReports ReportManager, ScreenshotUtil. Every other module depends on it.
+  2. api-automation-framework -> REST Assured clients (e.g. CustomerApiClient), base request/response handling, auth & spec factories.
+  3. ui-automation-framework -> Page Object Model (BasePage, LoginPage, ProductPage, CartPage) and an XPathStore template engine for reusable locators.
+  4. integration-tests -> Hybrid layer. BaseHybridTest bridges UI + API; CustomerHybridTest shows cross-layer create/validate/cleanup flows.
+- Design separation: UI code never imports REST Assured; API code never imports Selenium. They meet only in BaseHybridTest.
+- Hybrid test flow: (1) Arrange data via API, (2) Assert it exists via API, (3) Drive the UI with the POM, (4) Cleanup data via API in @AfterClass (idempotent).
+- Design patterns used: Page Object Model, Factory (DriverFactory), Singleton (ConfigManager, ReportManager),
+  ThreadLocal holder (DriverManager) for parallel safety, Composition over inheritance (BaseHybridTest),
+  Template store (XPathStore), IAnnotationTransformer (RetryTransformer), ServiceLoader SPI (META-INF/services to auto-register listeners).
+- XPathStore: locator "shapes" live in xpath.store.properties; pages pass only the values, e.g.
+  XPathStore.by("INPUT_BY_ID", "user-name") -> //input[contains(@id,'user-name')]. buildXpath() trims templates and args.
+- Config precedence: -Dkey system properties > api.<env>.properties > ui.<env>.properties > apiBaseConfig.properties.
+  Switch env with -Denv=qa|stage (default qa). Override any key inline with -Dkey=value.
+- TestNG: suites ui-suite.xml and hybrid-suite.xml; groups: ui, api, hybrid, smoke, regression.
+  Parallel by methods (thread-count 2); each thread gets its own driver. Retry via RetryAnalyzer (ui.retry.count).
+- Build & run commands:
+  Build all: mvn clean install -DskipTests
+  API layer: mvn test -pl api-automation-framework
+  UI layer:  mvn test -pl ui-automation-framework -Dui.headless=true
+  Hybrid:    mvn install -pl integration-tests -DskipTests  then  mvn test -pl integration-tests "-Dui.headless=true"
+  Overrides: mvn test -pl ui-automation-framework -Dui.browser=firefox -Denv=stage
+- Reports: target/extent-report.html, with full-page screenshots embedded inline on UI failures.
+- Source repo: https://github.com/devgujar/hybrid-automation-framework-selenium-restAssured-java`;
+
+  // ---- Elements --------------------------------------------------------
+  const fab    = document.getElementById("chat-fab");
+  const panel  = document.getElementById("chat-panel");
+  const closeB = document.getElementById("chat-close");
+  const msgs   = document.getElementById("chat-msgs");
+  const text   = document.getElementById("chat-text");
+  const sendB  = document.getElementById("chat-send");
+  const resetK = document.getElementById("chat-reset-key");
+
+  // Conversation history sent to the API.
+  const history = [{ role: "system", content: SYSTEM_PROMPT }];
+  let greeted = false;
+
+  // ---- Helpers ---------------------------------------------------------
+  function addMsg(role, content) {
+    const el = document.createElement("div");
+    el.className = "msg " + (role === "user" ? "user" : "bot");
+    el.textContent = content;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+    return el;
+  }
+
+  function getKey() {
+    if (INJECTED_KEY) return INJECTED_KEY;            // injected from a GitHub secret at deploy
+    let k = localStorage.getItem(KEY_STORE);
+    if (!k) {
+      k = window.prompt("Enter your Groq API key (stored only in this browser).\nGet a free key at https://console.groq.com/keys");
+      if (k) localStorage.setItem(KEY_STORE, k.trim());
+    }
+    return k ? k.trim() : null;
+  }
+
+  async function ask(question) {
+    history.push({ role: "user", content: question });
+    const typing = addMsg("bot", "Thinking…");
+    typing.classList.add("typing");
+    sendB.disabled = true;
+
+    // Build the request. A proxy keeps the key server-side; otherwise we send the
+    // full Groq payload directly with an Authorization header.
+    let url, headers, body, key = null;
+    if (PROXY_URL) {
+      url = PROXY_URL;
+      headers = { "Content-Type": "application/json" };
+      body = JSON.stringify({ messages: history, model: GROQ_MODEL });
+    } else {
+      key = getKey();
+      if (!key) {
+        typing.classList.remove("typing");
+        typing.textContent = "A Groq API key is required to chat. Click the 🔑 link below to add one.";
+        sendB.disabled = false;
+        history.pop();
+        return;
+      }
+      url = GROQ_URL;
+      headers = { "Content-Type": "application/json", "Authorization": "Bearer " + key };
+      body = JSON.stringify({ model: GROQ_MODEL, messages: history, temperature: 0.3, max_tokens: 700 });
+    }
+
+    try {
+      const res = await fetch(url, { method: "POST", headers, body });
+
+      if (!res.ok) {
+        const errTxt = await res.text();
+        typing.classList.remove("typing");
+        if (res.status === 404 && proxyIsAuto) {
+          // The /api/chat Pages Function isn't deployed — fall back to a browser key.
+          PROXY_URL = "";
+          proxyIsAuto = false;
+          const row = resetK.closest(".chat-key-row");
+          if (row) row.style.display = "";
+          typing.textContent = "No server proxy found (deploy functions/api/chat.js, or set a Groq key via the 🔑 link below), then resend your message.";
+          history.pop();
+        } else if (res.status === 401 && !PROXY_URL && !INJECTED_KEY) {
+          localStorage.removeItem(KEY_STORE);
+          typing.textContent = "Invalid API key. Click the 🔑 link below to set a valid Groq key.";
+        } else {
+          typing.textContent = "Error " + res.status + ": " + errTxt.slice(0, 200);
+        }
+        return;
+      }
+
+      const data = await res.json();
+      const reply = data.choices?.[0]?.message?.content?.trim() || "Sorry, I couldn't generate a response.";
+      history.push({ role: "assistant", content: reply });
+      typing.classList.remove("typing");
+      typing.textContent = reply;
+    } catch (e) {
+      typing.classList.remove("typing");
+      typing.textContent = "Network error: " + e.message;
+    } finally {
+      sendB.disabled = false;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  }
+
+  function send() {
+    const q = text.value.trim();
+    if (!q) return;
+    addMsg("user", q);
+    text.value = "";
+    text.style.height = "42px";
+    ask(q);
+  }
+
+  // ---- Events ----------------------------------------------------------
+  fab.addEventListener("click", () => {
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) {
+      if (!greeted) {
+        addMsg("bot", "👋 Hi! I'm the AI Assistant. Ask me anything about this Hybrid Automation Framework — its modules, design patterns, hybrid test flow, config, or how to build & run it.");
+        greeted = true;
+      }
+      text.focus();
+    }
+  });
+  closeB.addEventListener("click", () => panel.classList.remove("open"));
+  sendB.addEventListener("click", send);
+  text.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  text.addEventListener("input", () => {
+    text.style.height = "42px";
+    text.style.height = Math.min(text.scrollHeight, 120) + "px";
+  });
+  resetK.addEventListener("click", () => {
+    localStorage.removeItem(KEY_STORE);
+    const k = getKey();
+    addMsg("bot", k ? "✅ API key saved. Go ahead and ask your question!" : "No key set.");
+  });
+
+  // When a proxy or injected key is configured, users never manage a key themselves.
+  if (PROXY_URL || INJECTED_KEY) {
+    const row = resetK.closest(".chat-key-row");
+    if (row) row.style.display = "none";
+  }
+})();
+</script>
+
+</body>
+</html>
+
+
